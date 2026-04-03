@@ -1,0 +1,112 @@
+SELECT * FROM users WHERE department='Engineering';
+SELECT name FROM products WHERE price>500 AND price<2000;
+SELECT * FROM orders WHERE status IN('cancelled','pending');
+SELECT * FROM users ORDER BY created_at DESC LIMIT 5;
+SELECT * FROM users WHERE name LIKE 'A%';
+
+
+SELECT department,COUNT(*) as total FROM users GROUP BY department
+SELECT department,AVG(salary) as avg_salary FROM users GROUP BY department HAVING AVG(salary)>50000
+SELECT 
+    p.name,
+    SUM(o.quantity * p.price) AS total_revenue
+    FROM orders o
+    INNER JOIN products p ON o.product_id=p.id
+    GROUP by p.id, p.name;
+SELECT category, MAX(price) AS max_price
+FROM products
+GROUP BY category;
+SELECT user_id,COUNT(*) as total FROM orders GROUP BY user_id
+
+-- users
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  department VARCHAR(50),
+  salary DECIMAL(10,2),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- products
+CREATE TABLE products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  category VARCHAR(50),
+  price DECIMAL(10,2),
+  stock INT DEFAULT 0
+);
+
+-- orders
+CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  product_id INT NOT NULL,
+  quantity INT DEFAULT 1,
+  status VARCHAR(20) DEFAULT 'pending',
+  ordered_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+
+
+
+
+SELECT u.name,o.quantity,p.name
+FROM orders o
+INNER JOIN users u ON o.user_id=u.id
+INNER JOIN products p on o.product_id=p.id;
+
+SELECT u.name,o.quantity
+FROM users u 
+LEFT JOIN orders o ON u.id=o.user_id;
+
+SELECT p.name FROM products p LEFT JOIN orders o ON p.id=o.product_id WHERE o.id IS NULL; 
+
+SELECT
+    u.name,
+    SUM(o.quantity * p.price) AS total_spent
+    FROM orders o
+    INNER JOIN users u ON o.user_id=u.id
+    INNER JOIN products p ON o.product_id=p.id
+    GROUP BY u.id,u.name
+    ORDER BY total_spent DESC LIMIT 3;
+
+CREATE TABLE books(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title varchar(100) NOT NULL,
+  author varchar(50)NOT NULL,
+  ISBN varchar(20) NOT NULL,
+  total_copies INT DEFAULT 1
+
+);
+
+CREATE TABLE members(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email varchar(50),
+  phone varchar(10),
+  membership_date DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE borrowing_records(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  members_id INT NOT NULL,
+  books_id INT NOT NULL,
+  borrowed_date DATETIME NOT NULL,
+  return_date DATETIME DEAFAULT NULL,
+  FOREIGN KEY (members_id) REFERENCES members(id),
+  FOREIGN KEY (books_id) REFERENCES books(id)
+);
+
+-- speeds up queries on columns you filter/sort by
+CREATE INDEX idx_email ON users(email);
+
+CREATE INDEX idx_status ON orders(status); 
+CREATE INDEX idx_category ON products(category);
+
+-- primary key is automatically indexed
+-- foreign keys should always be indexed
+
+
+

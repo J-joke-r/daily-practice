@@ -1,0 +1,56 @@
+/* 1. Global reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* 2. Center the form on the page */
+  form.contact-form {
+    max-width: 550px;     /* hint: 500px–600px looks good */
+    margin: 20px auto;   /* hint: top spacing + auto centers horizontally */
+    padding: 20px;
+  }
+  
+  /* 3. Stack each field group vertically */
+  form.contact-form > div {
+    display: flex;
+    flex-direction: column;   /* hint: label on top, input below */
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  
+  /* 4. Make all inputs, select, textarea full width */
+  input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+  
+  /* 5. Border color changes on focus */
+  input:focus, select:focus, textarea:focus {
+    outline: none;           /* hint: remove default outline */
+    border-color: #0066cc;      /* hint: pick a blue like #0066cc */
+  }
+  
+  /* 6. Textarea height */
+  textarea {
+    height: 150px;
+    resize: vertical;    /* hint: 'vertical' lets user resize only vertically */
+  }
+  
+  /* 7. Submit button */
+  button[type="submit"] {
+    width: 100%;
+    padding: 20px;
+    background-color: #d3117b;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  
+  button[type="submit"]:hover {
+    background-color: #941d70;   /* slightly darker shade */
+  }

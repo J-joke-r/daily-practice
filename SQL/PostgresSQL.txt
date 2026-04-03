@@ -1,0 +1,129 @@
+CREATE TABLE departments(
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+SELECT * FROM users WHERE name ILIKE 'man%';
+
+-- 3. MySQL NOW with different syntax
+SELECT * FROM orders 
+WHERE ordered_at >= DATE_SUB(NOW(), INTERVAL 7 DAY);
+
+WHERE ordered_at >= NOW() - INTERVAL '7 days'
+
+-- 4. MySQL backtick quotes
+SELECT name, email FROM users WHERE department = 'Engineering';
+
+
+
+
+WITH dept_avg AS (
+  SELECT department, AVG(salary) AS avg_salary
+  FROM users
+  GROUP BY department
+)
+SELECT u.name, u.salary, u.department
+FROM users u
+JOIN dept_avg d ON u.id=p.id 
+WHERE u.salary >d.avg_salary ;
+
+WITH revenue as(
+    SELECT p.id,p.name,p.stock,SUM(o.quantity*p.price) AS total_revenue
+    FROM orders o
+    INNER JOIN  products p ON o.product_id=p.id
+    GROUP BY p.id,p.name,p.stock
+),
+top3 AS(
+    SELECT * FROM revenue 
+    ORDER BY total_revenue DESC 
+    LIMIT 3
+)
+SELECT * FROM top3
+WHERE stock>10;
+
+WITH status_counts AS(
+    SELECT status, COUNT(*) AS total
+    FROM orders
+    GROUP BY status
+),
+total AS(
+    SELECT COUNT(*) AS grand_total FROM orders
+)
+SELECT s.total,s.status,ROUND(s.total*100.0/t.grand_total,2)AS percentage
+FROM status_counts s,total t
+WHERE s.total*100.0/t.grand_total>20
+ORDER BY percentage DESC;
+
+SELECT name,salary,department,ROW_NUMBER() OVER(PARTITION BY department ORDER BY salary DESC) as rank
+FROM users;
+
+SELECT *,SUM(quantity) OVER(PARTITION BY user_id ORDER BY ordered_at) as running_total FROM orders;
+
+SELECT name,price,AVG(price) OVER(PARTITION BY category) as avg_price FROM products;
+
+SELECT 
+    u.name,o.ordered_at,(o.quantity*p.price)AS order_amount,
+    LAG(o.quantity*p.price) OVER(PARTITION BY u.id ORDER BY o.ordered_at)as prev_order_amount
+    FROM orders o
+    INNER JOIN users u ON o.user_id=u.id
+    INNER JOIN products p on o.product_id=p.id; 
+
+WITH spending AS (
+  -- calculate total spent per user
+  -- hint: SUM(quantity * price), JOIN all 3 tables
+  SELECT u.id,p.price,o.quantity,SUM(quantity*price) as total_spent 
+  FROM oders o
+  INNER JOIN users u ON o.user_id=u.id
+  INNER JOIN products p ON o.product_id=p.id
+  GROUP BY u.id, u.name, p.price ;
+
+),
+ranked AS (
+  -- add a rank column using RANK() or ROW_NUMBER() OVER
+  -- ORDER BY total_spent DESC
+  SELECT *,RANk() OVER(ORDER BY total_spent DESC) AS rank
+
+)
+SELECT * FROM ranked
+WHERE rank<=5 ;   -- filter to top 5 by rank
+
+
+EXPLAIN ANALYZE SELECT * FROM users WHERE department='ENgineering'
+
+Index Scan
+
+
+
+
+
+
+
+
+CREATE TABLE users (
+  id         SERIAL PRIMARY KEY,
+  name       VARCHAR(100) NOT NULL,
+  email      VARCHAR(150) UNIQUE NOT NULL,
+  department VARCHAR(50),
+  salary     DECIMAL(10,2),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE products (
+  id       SERIAL PRIMARY KEY,
+  name     VARCHAR(100) NOT NULL,
+  category VARCHAR(50),
+  price    DECIMAL(10,2),
+  stock    INT DEFAULT 0
+);
+
+CREATE TABLE orders (
+  id         SERIAL PRIMARY KEY,
+  user_id    INT NOT NULL REFERENCES users(id),
+  product_id INT NOT NULL REFERENCES products(id),
+  quantity   INT DEFAULT 1,
+  status     VARCHAR(20) DEFAULT 'pending',
+  ordered_at TIMESTAMP DEFAULT NOW()
+);
+
+
+
